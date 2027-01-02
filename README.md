@@ -130,6 +130,14 @@ cargo packager --release -p mydupfinder-ui --formats dmg        # macOS
 The results land in `target/packager/`. cargo-packager downloads the tools it
 needs (NSIS, linuxdeploy) itself.
 
+On Linux, the AppImage step of cargo-packager 0.11.8 fails with "AppRun …
+has mode 0744" ([upstream issue](https://github.com/crabnebula-dev/cargo-packager/issues/492)).
+Fix the downloaded file once and run the command again:
+
+```sh
+chmod 0755 ~/.cache/.cargo-packager/AppImage/AppRun-*
+```
+
 CI (`.github/workflows/ci.yml`): outside pull requests, every OS whose test
 job runs also gets a package job after it: Linux and Windows on pushes to
 `main`, all three OSes on `v*` tags, and the ticked OSes on manual runs

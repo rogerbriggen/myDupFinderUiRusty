@@ -184,6 +184,19 @@ jobs:
           key: cargo-packager-0.11.8-${{ runner.os }}-${{ runner.arch }}
       - if: steps.packager-cache.outputs.cache-hit != 'true'
         run: cargo install cargo-packager --locked --version 0.11.8
+      # cargo-packager 0.11.8 stores AppRun with mode 0764, which ends up as 0744
+      # in the AppDir; appimagetool rejects that because only the owner could run
+      # the AppImage. cargo-packager keeps a file that is already there, so put it
+      # in place with mode 0755. Remove this step once a cargo-packager release
+      # fixes https://github.com/crabnebula-dev/cargo-packager/issues/492.
+      - name: Provide AppRun with correct permissions
+        run: |
+          tools="$HOME/.cache/.cargo-packager/AppImage"
+          mkdir -p "$tools"
+          curl -fsSL --retry 3 -o "$tools/AppRun-x86_64" \
+            https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-x86_64
+          echo "f30140a43a0a59e46db21bdefdf749b9e9f2c6946e92afabbacf98b8ae73fb4f  $tools/AppRun-x86_64" | sha256sum --check
+          chmod 0755 "$tools/AppRun-x86_64"
       # The before-packaging command in crates/mydupfinder-ui/Cargo.toml builds
       # the release binary first.
       - run: cargo packager --release -p mydupfinder-ui --formats deb,appimage

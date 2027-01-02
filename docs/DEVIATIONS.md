@@ -215,3 +215,9 @@ without a planned step yet.
 | Type | Area | Deviation |
 |---|---|---|
 | Addition | §10 Dependency updates | Both configured Dependabot ecosystems (`cargo` and `github-actions`) explicitly use `cooldown.default-days: 3` for all dependencies. Weekly schedules and GPUI grouping are preserved. Dependabot security updates are exempt from cooldowns. |
+
+### PR #29 — AppRun permissions for the AppImage
+
+| Type | Area | Deviation |
+|---|---|---|
+| Addition | §10.2 AppImage | The Linux package job downloads `AppRun` itself (SHA-256 checked) into cargo-packager's tool folder with mode 0755 before packaging. cargo-packager 0.11.8 would install it with mode 0744, which current appimagetool builds reject. Temporary: remove the step once a cargo-packager release contains the fix for [issue 492](https://github.com/crabnebula-dev/cargo-packager/issues/492). |
